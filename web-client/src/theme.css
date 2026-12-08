@@ -1,0 +1,143 @@
+/* Pieweb colour tokens.
+   Density is applied by the settings store as --base-font (12–15px)
+   and --chat-width (900px / 1400px / 100%) on documentElement. */
+:root, [data-theme='dark'] {
+  --bg: #121314; --rail: #18191a; --surface: #1e1f20; --surface-soft: #1d1d1d;
+  --surface-elevated: #252526; --hover: #2a2d2e; --active: #37373d; --selected: #04395e;
+  --fg: #d4d4d4; --fg-bright: #efefef; --muted: #9a9a9a; --dim: #a0a0a0;
+  --border: #2c2c2c; --border-strong: #3e3e42; --focus: #007fd4; --accent: #0078d4;
+  --link: #75beff; --warning: #cca700; --error: #f48771; --success: #3fb950;
+  --code-bg: #1e1e1e; --tool-surface: #202022;
+  --diff-add: rgba(40, 167, 69, .16); --diff-del: rgba(248, 81, 73, .16);
+  --base-font: 13px; --chat-width: 900px;
+}
+[data-theme='light'] {
+  --bg: #f8f8f8; --rail: #f3f3f3; --surface: #ffffff; --surface-soft: #f0f0f0;
+  --surface-elevated: #ffffff; --hover: #e8e8e8; --active: #dcdcdc; --selected: #cce5ff;
+  --fg: #24292f; --fg-bright: #111111; --muted: #57606a; --dim: #58626b;
+  --border: #e0e0e0; --border-strong: #c8c8c8; --focus: #0066cc; --accent: #0066cc;
+  --link: #0969da; --warning: #9a6700; --error: #cf222e; --success: #1a7f37;
+  --code-bg: #f3f4f6; --tool-surface: #f6f8fa;
+  --diff-add: rgba(46, 160, 67, .15); --diff-del: rgba(248, 81, 73, .14);
+}
+/* High contrast: light-cyan borders, near-black surfaces, white text. */
+[data-contrast='high'] {
+  --border: #7ee7ff; --border-strong: #a5f3ff; --bg: #000000; --surface: #0a0a0a;
+  --surface-soft: #050505; --surface-elevated: #111111; --rail: #050505;
+  --fg: #ffffff; --fg-bright: #ffffff; --muted: #d0d0d0; --dim: #d0d0d0;
+  --selected: #003a5e; --hover: #1a1a1a; --focus: #7ee7ff; --accent: #4db8ff;
+  --link: #8fd3ff;
+}
+[data-contrast='high'][data-theme='light'] {
+  --bg: #ffffff; --rail: #ffffff; --surface: #ffffff; --surface-soft: #f5f5f5;
+  --surface-elevated: #ffffff; --fg: #000000; --fg-bright: #000000;
+  --muted: #1a1a1a; --dim: #1a1a1a; --border: #005a7a; --border-strong: #003a5e;
+  --selected: #bfe9ff; --hover: #e8e8e8; --focus: #005a7a; --accent: #005a7a;
+}
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 var(--base-font, 13px)/1.5 'Segoe UI', system-ui, sans-serif;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, .35); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, .6); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Motion: one timing family — 120ms ease — for border/opacity
+   state changes. Mount-only fade: elements that appear on a state change
+   (popovers, menus, dialogs, sheets, expand bodies, view swaps) fade in
+   at 120ms; nothing slides, scales, or translates — no decorative
+   page transitions; movement is reserved for state changes. The
+   fade is opacity-only, so it never moves layout. */
+@keyframes motion-fade-in { from { opacity: 0; } }
+/* View/page swaps: PaneDocument remounts its branch on every view change
+   (Home ↔ Pi panel ↔ Settings ↔ Extensions ↔ Packages ↔ Terminal, and
+   Home ↔ transcript), so a mount fade on its direct children is the
+   page-change motion — one 120ms opacity fade, no slide. */
+.pane-doc > * { animation: motion-fade-in 120ms ease; }
+/* Floating shells and expand bodies mount on open/expand only. */
+.popover, .context-modal, .sheet, .expand,
+.card-body, .af-body, .tool-body, .nested-body, .cf-list, .cf-actions {
+  animation: motion-fade-in 120ms ease;
+}
+
+/* Hover/focus state changes (border and opacity transitions at
+   120ms ease). One global family so every button, link, and control
+   eases the same way instead of snapping; component rules that need a
+   different property (switch knobs, hover-action rows) keep their own
+   more-specific transition and win over this element selector. */
+button, a, input, select, [role='button'], [role='menuitem'] {
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+
+/* Reduced motion / disable animations. The setting AND the OS
+   preference must zero motion — not just slow it: `animation: none`
+   (a 0ms-duration infinite spinner still spins, one 0ms cycle after
+   another) and `transition: none`, plus `scroll-behavior: auto` so
+   smooth scrolling goes away too. The OS rule is unconditional: the
+   app toggle can only add reduction, never override a system-level
+   reduce-motion preference (previously the media query was gated on
+   the app toggle, and the store always writes false by default, so
+   the OS preference was ignored for every fresh user). */
+[data-reduce-motion='true'] *, [data-reduce-motion='true'] *::before, [data-reduce-motion='true'] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.disclosure-chevron { width: 12px; height: 12px; flex: none; transition: transform 120ms ease; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.disclosure-chevron.chevron-right { transform: rotate(-90deg); }
+
+/* Shared floating menu shell: elevated surface, radius 8–9, shadow. */
+.menu {
+  position: fixed; z-index: 60; min-width: 204px; max-width: 320px;
+  background: var(--surface-elevated); border: 1px solid var(--border-strong);
+  border-radius: 9px; padding: 5px; box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  animation: motion-fade-in 120ms ease;
+  /* A menu taller than the viewport (e.g. the 11-item session menu at a
+     short viewport height) scrolls instead of clipping past the edge. */
+  max-height: calc(100vh - 16px); overflow-y: auto;
+}
+.menu-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  min-height: 34px; padding: 6px 8px; border-radius: 6px;
+  font-size: 12.5px; text-align: left; color: var(--fg);
+}
+.menu-item:hover:not(:disabled), .menu-item:focus-visible { background: var(--hover); color: var(--fg-bright); }
+.menu-item.danger { color: var(--error); }
+.menu-item .shortcut { margin-left: auto; color: var(--muted); font-size: 11px; }
+.menu-sep { height: 1px; background: var(--border); margin: 4px 2px; }
+.menu-head { padding: 6px 8px 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.menu-note { padding: 6px 8px; font-size: 12px; color: var(--muted); }
+
+/* Shared dialog shell (11px modal radius). */
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, .5);
+  display: flex; align-items: flex-start; justify-content: center; padding: 12vh 16px 16px;
+  animation: motion-fade-in 120ms ease;
+}
+.dialog {
+  background: var(--surface-elevated); border: 1px solid var(--border-strong);
+  border-radius: 11px; padding: 16px; width: min(480px, 100%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  animation: motion-fade-in 120ms ease;
+}
+.dialog h2 { margin: 0 0 8px; font-size: 15px; color: var(--fg-bright); }
+.dialog p { margin: 0 0 12px; font-size: 13px; color: var(--fg); }
+.dialog .field { width: 100%; background: var(--surface); border: 1px solid var(--border-strong); color: var(--fg); border-radius: 6px; padding: 6px 8px; font: inherit; }
+.dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.btn { border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 12px; background: var(--surface); }
+.btn:hover { background: var(--hover); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 6px; padding: 6px 12px; }
+.btn-primary:hover { filter: brightness(1.1); }
+.btn-danger { background: var(--error); border-color: var(--error); color: #fff; border-radius: 6px; padding: 6px 12px; }
