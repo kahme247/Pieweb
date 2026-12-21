@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Code comments and project metadata cleaned up for the public release.
+- Upgraded the Pi SDK to 1.10.0 and Svelte to 5.61.1. Settings now use
+  Pi's `notices.*` keys (cache misses, cache warming, compaction costs,
+  reasoning drops); the legacy `showCacheMissNotices` key is migrated by
+  Pi itself, and `enableInstallTelemetry` no longer exists upstream.
 
 ## [0.1.0] - 2026-12-08
 

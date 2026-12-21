@@ -1,5 +1,5 @@
 'use strict';
-// Pi SDK loader. Pinned @earendil-works/pi-coding-agent 1.6.0,
+// Pi SDK loader. Pinned @earendil-works/pi-coding-agent 1.10.0,
 // bundled only, never a global pi CLI. Read ONLY the public docs shipped
 // with the package (docs/sdk.md, docs/rpc.md, docs/session-format.md) plus
 // package.json exports ("." and "./rpc-entry") and dist/index.d.ts.

@@ -20,11 +20,11 @@
     "test:client": "node --test web-client/src/lib/*.test.mjs"
   },
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "1.6.0"
+    "@earendil-works/pi-coding-agent": "1.10.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
-    "svelte": "^5.59.0",
+    "svelte": "^5.61.1",
     "vite": "^8.0.0"
   },
   "engines": {

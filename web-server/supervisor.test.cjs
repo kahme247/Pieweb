@@ -54,10 +54,10 @@ test('supervisor: ownership unit — same session, different pane/worker -> 409;
   assert.equal(sup.sessionOwners.has('sess-1'), false);
 });
 
-test('supervisor: /api/info reports piSdk 1.6.0; unknown route -> 404; CSRF Origin mismatch -> 403', async (t) => {
+test('supervisor: /api/info reports piSdk 1.10.0; unknown route -> 404; CSRF Origin mismatch -> 403', async (t) => {
   const { base } = await startServer(t);
   const info = await (await fetch(`${base}/api/info`)).json();
-  assert.equal(info.piSdk, '1.6.0');
+  assert.equal(info.piSdk, '1.10.0');
   assert.equal((await fetch(`${base}/api/unknown-thing`)).status, 404);
   const csrf = await fetch(`${base}/api/workspaces`, {
     method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://evil.example' },
@@ -88,7 +88,7 @@ test('supervisor: static / survives dist/index.html vanishing mid-build — 503,
   // Server still alive and serving once the file is back.
   assert.equal((await fetch(`${base}/`)).status, 200);
   const info = await (await fetch(`${base}/api/info`)).json();
-  assert.equal(info.piSdk, '1.6.0');
+  assert.equal(info.piSdk, '1.10.0');
 });
 
 test('supervisor: workspace lifecycle — add/list/rename/order/browse, last removal -> 409', async (t) => {
