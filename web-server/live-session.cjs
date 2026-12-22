@@ -1,6 +1,6 @@
 'use strict';
 // Live Pi session helpers. All SDK access goes through the
-// bundled @earendil-works/pi-coding-agent 1.6.0 package only; never a global
+// bundled @earendil-works/pi-coding-agent 1.10.0 package only; never a global
 // `pi` binary. No provider/model is hardcoded and no auth is invented: the
 // session is created from Pi defaults so the SDK resolves model/thinking
 // itself. On this machine Pi defaults resolve to NO model (no configured
@@ -170,7 +170,7 @@ async function createDefaultLiveSession({ cwd, agentDir, sessionId, requireExist
   // REQUIRED: without bindExtensions({}) session_start never fires and
   // the MCP extension never reads mcp.json or connects any server.
   if (typeof result.session.bindExtensions !== 'function') {
-    throw new Error('AgentSession.bindExtensions is not available in SDK 1.6.0; builtin extensions cannot start');
+    throw new Error('AgentSession.bindExtensions is not available in SDK 1.10.0; builtin extensions cannot start');
   }
   await result.session.bindExtensions({});
   return {

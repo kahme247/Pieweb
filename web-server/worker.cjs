@@ -440,7 +440,7 @@ function createWorkerApp(opts) {
     try {
       const sdk = await loadSdk();
       if (!sdk.loadSkills || typeof sdk.loadSkills !== 'function') {
-        return { source: 'none', skills: [], error: 'loadSkills is not exported by the SDK (1.6.0)' };
+        return { source: 'none', skills: [], error: 'loadSkills is not exported by the SDK (1.10.0)' };
       }
       let skillPaths = [];
       try {
@@ -463,7 +463,7 @@ function createWorkerApp(opts) {
   async function listPromptTemplates() {
     const live = state.liveSession;
     if (!live) {
-      return { source: 'none', templates: [], error: 'prompt templates need a live session: loadPromptTemplates is not exported by SDK 1.6.0 (only the PromptTemplate type)' };
+      return { source: 'none', templates: [], error: 'prompt templates need a live session: loadPromptTemplates is not exported by SDK 1.10.0 (only the PromptTemplate type)' };
     }
     try {
       let templates = null;
@@ -582,7 +582,7 @@ function createWorkerApp(opts) {
         exposure: connected.has(name) ? connected.get(name).exposure : null,
       })),
       projectTrusted,
-      note: 'MCP servers are read from mcp.json configuration; SDK 1.6.0 exposes no live MCP server list or connection-status API (loadMcpConfig / McpServerRegistry are not exported). The worker session now loads the builtin MCP extension (plus codemode + tool-search) via a DefaultResourceLoader and calls bindExtensions({}), so configured servers connect and "connected" is derived from live mcp__ tools. MCP tools use the default codemode exposure (reported as "deferred"): they are NOT in the model\'s active tool list — reachable via codemode / tool search.',
+      note: 'MCP servers are read from mcp.json configuration; SDK 1.10.0 exposes no live MCP server list or connection-status API (loadMcpConfig / McpServerRegistry are not exported). The worker session now loads the builtin MCP extension (plus codemode + tool-search) via a DefaultResourceLoader and calls bindExtensions({}), so configured servers connect and "connected" is derived from live mcp__ tools. MCP tools use the default codemode exposure (reported as "deferred"): they are NOT in the model\'s active tool list — reachable via codemode / tool search.',
       ...(errors.length ? { configErrors: errors } : {}),
     };
   }
@@ -766,7 +766,7 @@ function createWorkerApp(opts) {
   async function listPackages({ resolveTimeoutMs = 30000 } = {}) {
     const pm = await getPackageManager();
     if (!pm || typeof pm.listConfiguredPackages !== 'function') {
-      return { packages: [], total: 0, error: 'package manager unavailable: DefaultPackageManager or SettingsManager missing in SDK 1.6.0' };
+      return { packages: [], total: 0, error: 'package manager unavailable: DefaultPackageManager or SettingsManager missing in SDK 1.10.0' };
     }
     let configured;
     try { configured = pm.listConfiguredPackages() || []; }
@@ -856,7 +856,7 @@ function createWorkerApp(opts) {
   async function buildForkManager(sourcePath, entryId) {
     const sdk = await loadSdk();
     if (!sdk.SessionManager || typeof sdk.SessionManager.forkFrom !== 'function') {
-      throw Object.assign(new Error('not implemented: SessionManager.forkFrom is not available in SDK 1.6.0'), { status: 501 });
+      throw Object.assign(new Error('not implemented: SessionManager.forkFrom is not available in SDK 1.10.0'), { status: 501 });
     }
     const sessionDir = path.dirname(sourcePath);
     if (entryId) {
@@ -2306,7 +2306,7 @@ function createWorkerApp(opts) {
       }
       const deleteMatch = p.match(/^\/api\/sessions\/([^/]+)$/);
       if (deleteMatch && req.method === 'DELETE') {
-        return notImplemented(res, 'session delete has no SDK API: SessionManager exposes no delete/remove in 1.6.0, and unlinking the session .jsonl file from this worker is unsafe — the supervisor sessionOwners map (which pane worker owns the session) cannot be checked here, so a delete could be silently undone by the owning worker re-persisting its in-memory entries');
+        return notImplemented(res, 'session delete has no SDK API: SessionManager exposes no delete/remove in 1.10.0, and unlinking the session .jsonl file from this worker is unsafe — the supervisor sessionOwners map (which pane worker owns the session) cannot be checked here, so a delete could be silently undone by the owning worker re-persisting its in-memory entries');
       }
       const sessMatch = p.match(/^\/api\/sessions\/([^/]+)$/);
       if (sessMatch && req.method === 'GET') {

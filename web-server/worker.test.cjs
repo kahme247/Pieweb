@@ -151,10 +151,10 @@ async function get(port, p) {
   return { status: r.status, body: await r.json() };
 }
 
-test('worker: /api/info reports SDK 1.6.0, /api/state returns placeholder model before session ready', async (t) => {
+test('worker: /api/info reports SDK 1.10.0, /api/state returns placeholder model before session ready', async (t) => {
   const { port, cwd } = await startApp(t);
   const info = await (await fetch(`${base(port)}/api/info`)).json();
-  assert.equal(info.piSdk, '1.6.0');
+  assert.equal(info.piSdk, '1.10.0');
   assert.equal(info.piSdkAvailable, true);
   assert.equal(info.cwd, cwd);
   assert.deepEqual(info.model, { provider: 'unknown', id: 'unknown' });

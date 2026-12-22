@@ -39,8 +39,8 @@ test('settings: unknown SDK key -> 400; bad enum/type/min -> 400', () => {
 });
 
 test('settings: supported SDK keys plan to setter applications', () => {
-  for (const key of ['theme', 'steeringMode', 'compaction.enabled', 'retry.enabled', 'terminal.showImages', 'markdown.mermaid', 'warnings', 'tuiMode', 'cacheWarming', 'defaultProvider']) {
-    const value = { theme: 'x', steeringMode: 'all', 'compaction.enabled': false, 'retry.enabled': false, 'terminal.showImages': false, 'markdown.mermaid': 'off', warnings: { anthropicExtraUsage: false }, tuiMode: 'regular', cacheWarming: 'off', defaultProvider: 'prov-a' }[key];
+  for (const key of ['theme', 'steeringMode', 'compaction.enabled', 'retry.enabled', 'terminal.showImages', 'markdown.mermaid', 'warnings', 'tuiMode', 'cacheWarming', 'defaultProvider', 'notices.cacheMisses', 'notices.cacheWarming', 'notices.compactionCosts', 'notices.reasoningDrops']) {
+    const value = { theme: 'x', steeringMode: 'all', 'compaction.enabled': false, 'retry.enabled': false, 'terminal.showImages': false, 'markdown.mermaid': 'off', warnings: { anthropicExtraUsage: false }, tuiMode: 'regular', cacheWarming: 'off', defaultProvider: 'prov-a', 'notices.cacheMisses': true, 'notices.cacheWarming': false, 'notices.compactionCosts': true, 'notices.reasoningDrops': false }[key];
     const planned = planSdkSetting(schema, key, value);
     assert.ok(!planned.error, `${key} should plan cleanly: ${planned.error || ''}`);
     assert.equal(planned.applications.length, 1, key);
@@ -52,6 +52,9 @@ test('settings: supported SDK keys plan to setter applications', () => {
   assert.ok(!expanded.error);
   assert.equal(expanded.applications.length, 1);
   assert.equal(expanded.applications[0].key, 'compaction.enabled');
+  const notices = planSdkSetting(schema, 'notices', { cacheMisses: true, reasoningDrops: false });
+  assert.ok(!notices.error, `notices should expand: ${notices.error || ''}`);
+  assert.deepEqual(notices.applications.map((a) => a.key), ['notices.cacheMisses', 'notices.reasoningDrops']);
   const badSub = planSdkSetting(schema, 'compaction', { reserveTokens: 5 });
   assert.equal(badSub.status, 501, 'unsupported subkey stays 501');
   assert.match(badSub.error, /reserveTokens/);
@@ -84,6 +87,8 @@ test('settings: keys without a persisting setter stay 501 with the exact reason'
     ['branchSummary.skipPrompt', true],
     ['markdown.codeBlockIndent', '    '],
     ['deviceId', 'abc'],
+    ['showCacheMissNotices', true],
+    ['radiusIntroShown', true],
   ];
   for (const [key, value] of cases) {
     const planned = planSdkSetting(schema, key, value);
